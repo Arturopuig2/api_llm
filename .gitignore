@@ -1,0 +1,17 @@
+.DS_Store
+venv/
+.venv/
+__pycache__/
+node_modules/
+*.db
+*.mp4
+*.mov
+*.zip
+.vscode/
+.idea/
+*.psd
+*.ai
+*.unitypackage
+*.pdf
+.env
+.env.*

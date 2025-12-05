@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>AULA TUTORA – Chat de Primaria</title>
+<style>
+    :root {
+        /* Colores sacados de la portada de AULA */
+        --aula-bg:        #e3fefe;  /* fondo azul muy clarito */
+        --aula-border:    #bce0e1;  /* bordes suaves */
+        --aula-turquoise: #2ca7a9;  /* turquesa (1º / flechas) */
+        --aula-turquoise-light: #78c3c7;
+        --aula-red:       #e76053;  /* rojo (3º) */
+        --aula-green:     #8da84a;  /* verde (2º) */
+        --aula-brown:     #502e27;  /* marrón oscuro (5º / texto) */
+        --aula-orange:    #f29b3b;  /* naranja aproximado (6º) */
+        --aula-text-muted:#5f6c86;
+    }
+
+    body {
+        font-family: system-ui, sans-serif;
+        max-width: 700px;
+        margin: 2rem auto;
+        background: var(--aula-bg);
+        color: var(--aula-brown);
+    }
+
+    h1 {
+        text-align: center;
+        color: var(--aula-brown);
+        margin-bottom: 1.5rem;
+    }
+
+    label {
+        display: block;
+        margin-top: 0.75rem;
+        font-weight: 500;
+        color: var(--aula-brown);
+    }
+
+    input, textarea, select {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 0.25rem;
+        padding: 0.4rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid var(--aula-border);
+        font: inherit;
+        background-color: #fff;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--aula-turquoise);
+        box-shadow: 0 0 0 2px rgba(44, 167, 169, 0.25);
+    }
+
+    textarea {
+        height: 80px;
+        resize: vertical;
+    }
+
+    button {
+        margin-top: 0.5rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        border: none;
+        font: inherit;
+        cursor: pointer;
+        background: var(--aula-red);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.1s ease;
+    }
+
+    button:hover {
+        background: #d15045;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+        transform: translateY(-1px);
+    }
+
+    button:active {
+        transform: translateY(0);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    .respuesta {
+        margin-top: 2rem;
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid var(--aula-border);
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        border-left: 4px solid var(--aula-orange);
+    }
+
+    .respuesta h2 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        color: var(--aula-brown);
+    }
+
+    .labels {
+        font-size: 0.9rem;
+        color: var(--aula-text-muted);
+        margin-top: 0.5rem;
+    }
+
+    .fila-selects {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+        margin-top: 1rem;
+    }
+
+    .fila-selects .campo {
+        flex: 1;
+    }
+
+    .fila-selects label {
+        margin-top: 0;
+    }
+
+    .login-box {
+        border: 1px solid var(--aula-border);
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        background: #fff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    .login-box h2 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        color: var(--aula-brown);
+    }
+
+    .user-bar {
+        border: 1px solid var(--aula-border);
+        padding: 0.5rem 1rem;
+        border-radius: 999px;
+        display: none; /* se mostrará cuando haya usuario */
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        background-color: #ffffff;
+        font-size: 0.9rem;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+    }
+
+    .user-bar button {
+        margin-top: 0;
+        background: var(--aula-turquoise);
+    }
+
+    .user-bar button:hover {
+        background: var(--aula-turquoise-light);
+    }
+
+    /* Modal (popup) */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.35);
+    }
+
+    .modal-content {
+        background-color: #fff;
+        margin: 10% auto;
+        padding: 1.5rem;
+        border: 1px solid var(--aula-border);
+        width: 90%;
+        max-width: 400px;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+
+    .modal-content h2 {
+        margin-top: 0;
+        color: var(--aula-brown);
+    }
+
+    .modal-close {
+        float: right;
+        cursor: pointer;
+        font-weight: bold;
+        color: var(--aula-text-muted);
+    }
+
+    .modal-close:hover {
+        color: var(--aula-brown);
+    }
+</style>
+</head>
+<body>
+    <h1>AULA TUTORA – Asistente de Primaria</h1>
+
+    <!-- Barra pequeña cuando ya estás conectado -->
+    <div id="user-bar" class="user-bar">
+        <span id="user-bar-text">Conectado</span>
+        <button onclick="logout()">Salir</button>
+    </div>
+
+    <!-- Caja grande de login/registro (se ocultará tras conectar) -->
+    <div id="login-box" class="login-box">
+        <h2>Acceso</h2>
+
+        <label for="login_email">Correo electrónico:</label>
+        <input id="login_email" type="email" placeholder="tucorreo@ejemplo.com">
+
+        <label for="password">Contraseña (8 dígitos):</label>
+        <input id="password" type="password" placeholder="Ej: 12345678" maxlength="8">
+
+        <button onclick="login()">Entrar</button>
+        <button onclick="openRegisterModal()">Registrarse</button>
+
+        <p id="login-info" class="labels"></p>
+    </div>
+
+    <div class="fila-selects">
+        <div class="campo">
+            <label for="subject">Asignatura</label>
+            <select id="subject">
+                <option value="">-- Opcional --</option>
+                <option value="matematicas">Matemáticas</option>
+                <option value="lengua">Lengua</option>
+                <option value="valencia">Valencià</option>
+                <option value="ingles">Inglés</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="grade">Curso (opcional)</label>
+            <select id="grade">
+                <option value="">-- Opcional --</option>
+                <option value="1">1º</option>
+                <option value="2">2º</option>
+                <option value="3">3º</option>
+                <option value="4">4º</option>
+                <option value="5">5º</option>
+                <option value="6">6º</option>
+                <option value="0">-</option>
+            </select>
+        </div>
+    </div>
+
+    <label for="question">Pregunta</label>
+    <textarea id="question" placeholder="Escribe aquí tu duda"></textarea>
+
+    <button onclick="enviarPregunta()">Preguntar</button>
+
+    <div id="respuesta" class="respuesta" style="display:none;">
+        <h2>Respuesta</h2>
+        <p id="respuesta-texto"></p>
+        <div id="respuesta-labels" class="labels"></div>
+    </div>
+
+    <!-- MODAL DE REGISTRO -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeRegisterModal()">&times;</span>
+            <h2>Registro de nuevo usuario</h2>
+
+            <label for="reg_email">Correo electrónico:</label>
+            <input id="reg_email" type="email" placeholder="tucorreo@ejemplo.com">
+
+            <label for="reg_username">Nombre del alumno (opcional):</label>
+            <input id="reg_username" type="text" placeholder="Ej: Ana, Marc...">
+
+            <label for="reg_password">Contraseña (8 dígitos):</label>
+            <input id="reg_password" type="password" placeholder="Ej: 12345678" maxlength="8">
+
+            <p class="labels">
+                El curso (si lo indicas) se toma del selector de “Curso” de la pantalla principal.
+            </p>
+
+            <button onclick="registrarse()">Crear cuenta</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+        let currentUserEmail = null;
+        let currentUsername = null;  // nombre visible opcional
+
+        function updateLoginUI() {
+            const loginBox = document.getElementById("login-box");
+            const userBar = document.getElementById("user-bar");
+            const userBarText = document.getElementById("user-bar-text");
+
+            if (currentUserId === null) {
+                // No hay usuario conectado: mostramos caja grande, ocultamos barrita
+                loginBox.style.display = "block";
+                userBar.style.display = "none";
+                userBarText.innerText = "";
+            } else {
+                // Usuario conectado: ocultamos caja grande, mostramos barrita
+                loginBox.style.display = "none";
+                const nombreMostrar = currentUsername || currentUserEmail || "usuario";
+                userBarText.innerText = "Conectado como: " + nombreMostrar;
+                userBar.style.display = "flex";
+            }
+        }
+
+        function openRegisterModal() {
+            document.getElementById("register-modal").style.display = "block";
+            const email = document.getElementById("login_email").value.trim();
+            if (email) {
+                document.getElementById("reg_email").value = email;
+            }
+        }
+
+        function closeRegisterModal() {
+            document.getElementById("register-modal").style.display = "none";
+        }
+
+        async function registrarse() {
+            const email = document.getElementById("reg_email").value.trim();
+            const username = document.getElementById("reg_username").value.trim() || null;
+            const password = document.getElementById("reg_password").value.trim();
+            const grade = document.getElementById("grade").value || null;
+
+            if (!email || !password) {
+                alert("Completa al menos correo y contraseña.");
+                return;
+            }
+
+            if (password.length !== 8 || !/^\d{8}$/.test(password)) {
+                alert("La contraseña debe tener exactamente 8 dígitos numéricos.");
+                return;
+            }
+
+            const body = {
+                email: email,
+                password: password,
+                username: username,
+                grade: grade
+            };
+
+            try {
+                const resp = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    alert("Error al registrarse: " + (data.detail || "desconocido"));
+                    return;
+                }
+
+                currentUserId = data.user_id;
+                currentUserEmail = data.email;
+                currentUsername = data.username || data.email;
+
+                document.getElementById("login_email").value = currentUserEmail;
+                document.getElementById("login-info").innerText =
+                    "Conectado como: " + (currentUsername || currentUserEmail) + " (nuevo usuario)";
+
+                closeRegisterModal();
+                updateLoginUI();
+            } catch (err) {
+                alert("Error de red en registro: " + err.message);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById("login_email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            if (!email || !password) {
+                alert("Escribe correo y contraseña para entrar.");
+                return;
+            }
+
+            if (password.length !== 8 || !/^\d{8}$/.test(password)) {
+                alert("La contraseña debe tener exactamente 8 dígitos numéricos.");
+                return;
+            }
+
+            const body = {
+                email: email,
+                password: password
+            };
+
+            try {
+                const resp = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    alert("Login incorrecto: " + (data.detail || "desconocido"));
+                    return;
+                }
+
+                currentUserId = data.user_id;
+                currentUserEmail = data.email;
+                currentUsername = data.username || data.email;
+
+                document.getElementById("login-info").innerText =
+                    "Conectado como: " + (currentUsername || currentUserEmail);
+
+                updateLoginUI();
+            } catch (err) {
+                alert("Error de red en login: " + err.message);
+            }
+        }
+
+        function logout() {
+            currentUserId = null;
+            currentUserEmail = null;
+            currentUsername = null;
+            document.getElementById("login-info").innerText =
+                "Has salido de la sesión. Vuelve a entrar o regístrate.";
+
+            updateLoginUI();
+        }
+
+        function answerToHtmlWithBoldExamples(text) {
+            const escape = (s) =>
+                s.replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            let html = "";
+            let lastIndex = 0;
+            const regex = /'([^']+)'/g;   // busca patrones '...'
+
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const before = text.slice(lastIndex, match.index);  // texto antes de las comillas
+                const inside = match[1];                            // texto dentro de las comillas
+
+                html += escape(before);
+                html += "<strong>" + escape(inside) + "</strong>";
+
+                lastIndex = match.index + match[0].length;
+            }
+
+            // Añadir lo que quede después de la última comilla
+            html += escape(text.slice(lastIndex));
+
+            return html;
+        }
+
+        async function enviarPregunta() {
+            const subject = document.getElementById("subject").value;
+            const question = document.getElementById("question").value;
+            const grade = document.getElementById("grade").value || null;
+
+            if (currentUserId === null) {
+                alert("Primero inicia sesión o regístrate.");
+                return;
+            }
+
+            if (!subject) {
+                alert("Selecciona la asignatura");
+                return;
+            }
+
+            if (!question.trim()) {
+                alert("Escribe una pregunta.");
+                return;
+            }
+
+            const body = {
+                subject: subject,
+                user_id: currentUserId,
+                grade: grade,
+                question: question
+            };
+
+            try {
+                const response = await fetch("/api/ask", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Error en la petición: " + response.status);
+                }
+
+                const data = await response.json();
+
+// ---- LIMITAR NÚMERO DE PALABRAS (si ya lo tienes) ----
+                const maxWords = 90;  // o el número que uses
+                let answerText = data.answer || "";
+                const words = answerText.split(/\s+/);
+                if (words.length > maxWords) {
+                    answerText = words.slice(0, maxWords).join(" ") + "…";
+                }
+                // -------------------------------------------------------
+
+                // 🔴 AQUÍ cambiamos innerText por innerHTML + nuestra función
+                document.getElementById("respuesta-texto").innerHTML =
+                    answerToHtmlWithBoldExamples(answerText);
+
+                const labelsDiv = document.getElementById("respuesta-labels");
+                const dificultad = data.labels?.dificultad ?? "n/a";
+                const asignatura = data.labels?.asignatura ?? subject;
+                const nombreMostrar = currentUsername || currentUserEmail || "usuario";
+
+                //labelsDiv.innerText =
+                  //  `Usuario: ${nombreMostrar} | Asignatura: ${asignatura} | Dificultad: ${dificultad}`;
+
+                document.getElementById("respuesta").style.display = "block";
+            } catch (err) {
+                alert("Ha habido un error: " + err.message);
+            }
+        }
+
+        // Estado inicial: nadie conectado
+        updateLoginUI();
+    </script>
+</body>
+</html>
